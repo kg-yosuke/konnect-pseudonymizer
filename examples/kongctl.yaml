@@ -1,6 +1,8 @@
 # kongctl の宣言の例。konnect-pseudonymizer を AI Gateway 全体に適用する。
 # <...> の部分は、環境に合わせて置き換える。
 # このファイルは examples/ にある。!file のパスは、このファイルからの相対パスである。
+# リポジトリの最上位のフォルダーで、--base-dir . を付けて実行する。
+#   kongctl apply -f examples/kongctl.yaml --base-dir .
 ai_gateways:
   - ref: <ai-gateway-ref>
     name: <ai-gateway-name>

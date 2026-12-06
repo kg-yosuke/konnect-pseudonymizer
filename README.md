@@ -27,7 +27,7 @@ Kong AI Gateway のカスタムポリシーです。データプレーンが Kon
 
 同じ値は、いつも同じ仮名になります。そのため、Konnect で「利用者ごとの件数」や「tool ごとの件数」の分析を続けられます。
 
-仮名は `p_` と、HMAC-SHA1(salt, 元の値) の先頭 16 文字（16 進数）からなります。例: `p_7dc28504e8acfc8f`
+仮名は `p_` と、HMAC-SHA1(salt, 元の値) の先頭 16 文字（16 進数）からなります。例: `p_d15d3fff6bbf096a`（salt が `example-salt`、元の値が `example-consumer-id` のとき）
 
 ## Konnect に送られる項目と、このポリシーの効果
 
@@ -78,7 +78,7 @@ Kong AI Gateway 2.3.1 のデータプレーンのコードで、送られる項�
   - `KONG_CUSTOM_PLUGIN_STREAMING_ENABLED=true`（カスタムポリシーを Konnect から配る）
   - `KONG_UNTRUSTED_LUA=on`（このポリシーは `ngx.ctx` を使うため）
 - salt を渡す Vault（環境変数、Konnect の Config Store など）。
-- 登録の方法に合わせて、kongctl、または curl と jq。
+- 登録の方法に合わせて、kongctl（1.29.0 で確認）、または curl と jq。
 
 ## 導入の手順
 
@@ -129,11 +129,18 @@ salt: "{vault://<vault-prefix>/<key>}"
 
 **kongctl を使う場合**
 
-[`examples/kongctl.yaml`](examples/kongctl.yaml) の `<...>` を環境に合わせて置き換え、反映します。
+[`examples/kongctl.yaml`](examples/kongctl.yaml) の `<...>` を環境に合わせて置き換えます。次に、リポジトリの最上位のフォルダーで、変更の内容を確認してから反映します。
 
 ```bash
-kongctl apply -f examples/kongctl.yaml
+kongctl plan --mode apply -f examples/kongctl.yaml --base-dir .
 ```
+
+```bash
+kongctl apply -f examples/kongctl.yaml --base-dir .
+```
+
+- `--base-dir .` は必須です。kongctl は、既定では YAML のあるフォルダー（`examples/`）の外のファイルを `!file` で読めません。
+- 指定した名前の AI Gateway がない場合、kongctl は AI Gateway を新しく作ります。既存の AI Gateway に追加するときは、`plan` の結果で、AI Gateway が `CREATE` になっていないことを確認してください。
 
 **Konnect の API を使う場合**
 
