@@ -1,0 +1,29 @@
+# kongctl の宣言の例。konnect-pseudonymizer を AI Gateway 全体に適用する。
+# <...> の部分は、環境に合わせて置き換える。
+# このファイルは examples/ にある。!file のパスは、このファイルからの相対パスである。
+ai_gateways:
+  - ref: <ai-gateway-ref>
+    name: <ai-gateway-name>
+
+    custom_policies:
+      - ref: cp-konnect-pseudonymizer
+        name: konnect-pseudonymizer
+        display_name: konnect-pseudonymizer
+        type: streaming
+        schema: !file ../policy/schema.lua
+        handler: !file ../policy/handler.lua
+
+    policies:
+      - ref: p-konnect-pseudonymizer
+        name: konnect-pseudonymizer
+        display_name: konnect-pseudonymizer
+        type: konnect-pseudonymizer
+        global: true
+        config:
+          # 仮名を作る鍵。平文で書かず、Vault の参照にする（README の「salt を用意する」を参照）。
+          salt: "{vault://env/konnect-pseudo-salt}"
+          consumer: true                  # Consumer の ID、credential の ID、OIDC の利用者の ID を仮名にする
+          client_ip: true                 # 送信元 IP を固定の値に置き換える
+          client_ip_replacement: 0.0.0.0
+          mcp_mode: pseudonymize          # keep / pseudonymize / drop
+          restore_for_log_policies: true  # HTTP Log などの外部のログには元の値を残す
